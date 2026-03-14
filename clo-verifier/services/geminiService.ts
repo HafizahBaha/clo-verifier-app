@@ -1,50 +1,22 @@
 import { GoogleGenAI } from "@google/genai";
-import { AnalysisResult, Year } from '../types';
-import { BLOOM_TAXONOMY_DATA, SOFT_SKILLS_DATA, PLO_DATA, SOFT_SKILL_PROGRESSION } from '../constants';
 
-export async function analyzeCLO(clo: string, year: Year, targetPlos: string): Promise<AnalysisResult> {
-  // PEMBETULAN: Membaca dari vite.config.ts yang Prof dah set
-  const apiKey = process.env.GEMINI_API_KEY;
+export async function analyzeCLO(clo: string, year: any, targetPlos: string): Promise<any> {
+  // Kita guna 'VITE_' prefix kerana ini adalah standard rasmi Vite
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
 
   if (!apiKey) {
-    throw new Error("API Key tidak dijumpai. Sila pastikan GEMINI_API_KEY telah di-set di Vercel.");
+    throw new Error("API Key tidak dijumpai di Vercel/Vite.");
   }
 
   const genAI = new GoogleGenAI(apiKey);
+  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
-  const prompt = `
-    You are an expert in curriculum design based on MQF 2nd Edition.
-    Task: Analyze the following CLO for an undergraduate program.
-
-    **Data Context:**
-    - PLO List: ${JSON.stringify(PLO_DATA)}
-    - Bloom Taxonomy: ${JSON.stringify(BLOOM_TAXONOMY_DATA)}
-    - Soft Skills: ${JSON.stringify(SOFT_SKILLS_DATA)}
-    - Year Progression: ${JSON.stringify(SOFT_SKILL_PROGRESSION)}
-
-    **Analysis Request:**
-    - CLO: "${clo}"
-    - Target PLO(s): "${targetPlos}"
-    - Year: "${year}"
-
-    Return a JSON object with: identifiedVerbs, identifiedDomain, identifiedLevel, isCompliant, feedback, suggestions, ploAnalysis, bestPloSuggestion, softSkillsSuggestions, and suggestedClos.
-  `;
+  const prompt = `Analyze this CLO for Year ${year}: "${clo}" targeting PLOs: "${targetPlos}". Return JSON only.`;
 
   try {
-    const model = genAI.getGenerativeModel({ 
-      model: "gemini-1.5-flash",
-      generationConfig: {
-        responseMimeType: "application/json",
-      }
-    });
-
     const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const text = response.text();
-    return JSON.parse(text) as AnalysisResult;
-
+    return JSON.parse(result.response.text());
   } catch (error: any) {
-    console.error("Gemini API Error:", error);
-    throw new Error(`Gagal menganalisis: ${error.message || "Sila cuba sebentar lagi."}`);
+    throw new Error(error.message);
   }
 }
