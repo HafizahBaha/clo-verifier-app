@@ -4,7 +4,7 @@ import { BLOOM_TAXONOMY_DATA, SOFT_SKILLS_DATA, PLO_DATA, SOFT_SKILL_PROGRESSION
 
 export async function analyzeCLO(clo: string, year: Year, targetPlos: string): Promise<AnalysisResult> {
   // Membaca key yang Prof dah set kat Vercel tadi
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+  const apiKey = AiZaSyBXhcqtlK5qva1Zqw03AaCVPV_coUlJaUc;
 
   if (!apiKey) {
     throw new Error("API Key tidak dijumpai. Sila pastikan VITE_GEMINI_API_KEY telah di-set di Vercel.");
