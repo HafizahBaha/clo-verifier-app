@@ -1,13 +1,13 @@
-import { GoogleGenAI, Type } from "@google/genai";
-import { AnalysisResult, Year, Domain } from '../types';
+import { GoogleGenAI } from "@google/genai";
+import { AnalysisResult, Year } from '../types';
 import { BLOOM_TAXONOMY_DATA, SOFT_SKILLS_DATA, PLO_DATA, SOFT_SKILL_PROGRESSION } from '../constants';
 
 export async function analyzeCLO(clo: string, year: Year, targetPlos: string): Promise<AnalysisResult> {
-  // Membaca key yang Prof dah set kat Vercel tadi
-  const apiKey = AiZaSyBXhcqtlK5qva1Zqw03AaCVPV_coUlJaUc;
+  // PEMBETULAN: Membaca dari vite.config.ts yang Prof dah set
+  const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey) {
-    throw new Error("API Key tidak dijumpai. Sila pastikan VITE_GEMINI_API_KEY telah di-set di Vercel.");
+    throw new Error("API Key tidak dijumpai. Sila pastikan GEMINI_API_KEY telah di-set di Vercel.");
   }
 
   const genAI = new GoogleGenAI(apiKey);
@@ -27,8 +27,7 @@ export async function analyzeCLO(clo: string, year: Year, targetPlos: string): P
     - Target PLO(s): "${targetPlos}"
     - Year: "${year}"
 
-    Return a JSON object following the required AnalysisResult structure.
-    Include: identifiedVerbs, identifiedDomain, identifiedLevel (code & name), isCompliant (boolean), feedback, suggestions, ploAnalysis, bestPloSuggestion, softSkillsSuggestions, and suggestedClos.
+    Return a JSON object with: identifiedVerbs, identifiedDomain, identifiedLevel, isCompliant, feedback, suggestions, ploAnalysis, bestPloSuggestion, softSkillsSuggestions, and suggestedClos.
   `;
 
   try {
